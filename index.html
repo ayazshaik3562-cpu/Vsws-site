@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Firebase Demo</title>
+</head>
+<body>
+  <h1>My Firebase Demo</h1>
+
+  <input id="name" placeholder="Enter Name">
+  <button onclick="saveData()">Save</button>
+
+  <h2>Saved Users</h2>
+  <ul id="userList"></ul>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-firestore.js"></script>
+
+  <script>
+    // Paste your Firebase config here:
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Save Data
+    function saveData() {
+      const name = document.getElementById('name').value;
+      if (name.trim() === "") return alert("Please enter a name");
+      db.collection("users").add({ name }).then(() => {
+        alert("Data Saved!");
+        loadData();
+      });
+    }
+
+    // Load Data
+    function loadData() {
+      const userList = document.getElementById('userList');
+      userList.innerHTML = "";
+      db.collection("users").get().then(snapshot => {
+        snapshot.forEach(doc => {
+          const li = document.createElement("li");
+          li.textContent = doc.data().name;
+          userList.appendChild(li);
+        });
+      });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
